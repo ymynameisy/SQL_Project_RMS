@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Kitchen{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>Kitchen</h1><p class="hint">Refreshes every 20 seconds</p></div>
+
+<div class="board">
+  {% for status, tickets in [("Pending", pending), ("Preparing", preparing)] %}
+  <section>
+    <h2>{{ status }}</h2>
+    {% for ticket in tickets %}
+    {% set order = ticket.order %}
+    <article class="ticket {{ status|lower }}">
+      <header>
+        <strong>#{{ order.ORDER_ID }}</strong>
+        <span>{{ order.CUSTOMER_NAME or "Walk-in" }}</span>
+        <time>{{ order.ORDER_DATE.strftime("%d %b, %I:%M %p") }}</time>
+      </header>
+      <ul>
+        {% for dish in ticket.dishes %}
+        <li><b>{{ dish.QUANTITY }}</b> {{ dish.ITEM_NAME }}</li>
+        {% endfor %}
+      </ul>
+      <form method="post" action="{{ url_for('update_status', order_id=order.ORDER_ID) }}">
+        {% if status == "Pending" %}
+        <button class="primary" name="status" value="Preparing">Start cooking</button>
+        {% else %}
+        <button class="primary" name="status" value="Completed">Mark completed</button>
+        {% endif %}
+        <button class="quiet danger" name="status" value="Cancelled"
+                onclick="return confirm('Cancel order {{ order.ORDER_ID }}?')">Cancel order</button>
+      </form>
+    </article>
+    {% else %}
+    <p class="empty">No {{ status|lower }} orders.</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  setTimeout(function () { location.reload(); }, 20000);
+</script>
+{% endblock %}

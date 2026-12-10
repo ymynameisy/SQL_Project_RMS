@@ -1,0 +1,3 @@
+Restaurant Management System built with Python Flask and MySQL. Take orders from the menu, follow them in a kitchen view, print bills, and manage menu items and customers.
+
+Topics: flask, python, mysql, restaurant-management-system, html, css, javascript
